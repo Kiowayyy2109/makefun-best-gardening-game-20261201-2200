@@ -20,8 +20,12 @@ if (!existsSync(gameDir)) throw new Error('game/ is missing from the repository'
 if (!existsSync(shotsDir)) throw new Error('screenshots/ is missing from the repository');
 
 // Start from a clean output directory so stale files can never leak in.
-rmSync(outDir, { recursive: true, force: true });
+// Clear only the entries inside the output dir — never the dir itself:
+// on the grader /output is a mount point and removing it fails EACCES.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 
 cpSync(gameDir, join(outDir, 'game'), { recursive: true });
 cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
